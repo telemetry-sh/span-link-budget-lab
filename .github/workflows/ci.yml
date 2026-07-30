@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Show GNU M4 runtime
+        run: m4 --version
+      - run: npm ci
+      - run: npm run check
+      - name: Verify container image
+        run: docker build -t span-link-budget-lab:ci .

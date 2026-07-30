@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="An interactive GNU M4 lab for OpenTelemetry span-link budget loss."
+    >
+    <title>Span Link Budget Lab · telemetry.sh</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="https://telemetry.sh" aria-label="telemetry.sh">
+        <span class="wordmark-mark">t.</span>
+        <span>telemetry.sh</span>
+      </a>
+      <nav aria-label="Lab navigation">
+        <a href="#experiment">experiment</a>
+        <a href="#telemetry">telemetry</a>
+        <a href="https://github.com/telemetry-sh/span-link-budget-lab">
+          source ↗
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">async causality / span limits / lab 100</p>
+          <h1>
+            <span><strong id="hero-messages">40</strong> messages.</span>
+            <span><strong id="hero-links">8</strong> links.</span>
+          </h1>
+          <p class="hero-dek">
+            The batch succeeded. The trace graph didn’t.
+            A low <code>LinkCountLimit</code> discarded
+            <strong id="hero-dropped">32 producer contexts</strong> after they
+            crossed the queue.
+          </p>
+          <a class="hero-action" href="#experiment">
+            Find the missing edges <span>↓</span>
+          </a>
+        </div>
+
+        <div class="hero-map" aria-label="Capped span-link graph">
+          <div class="map-label">
+            <span>producer traces</span>
+            <span id="map-coverage">20% connected</span>
+          </div>
+          <div class="node-field" id="hero-node-field"></div>
+          <div class="batch-consumer">
+            <span>consumer span</span>
+            <strong>process batch</strong>
+            <code id="map-dropped-count">droppedLinksCount: 32</code>
+          </div>
+          <p class="map-legend">
+            <span><i class="recorded-dot"></i> recorded</span>
+            <span><i class="dropped-dot"></i> dropped</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="signal-strip" aria-label="Default signal comparison">
+        <article>
+          <p>application success</p>
+          <strong>100%</strong>
+          <span id="processed-total">4,000 messages processed</span>
+        </article>
+        <div class="strip-divider" aria-hidden="true">≠</div>
+        <article>
+          <p>trace causality</p>
+          <strong id="causal-coverage">20%</strong>
+          <span id="recorded-total">800 / 4,000 links retained</span>
+        </article>
+        <div class="strip-alert">
+          <span>signal gap</span>
+          <strong id="causal-gap">80%</strong>
+        </div>
+      </section>
+
+      <section class="experiment" id="experiment">
+        <div class="section-intro">
+          <p class="kicker">01 / configure the batch</p>
+          <h2>Contexts arrive.<br>Then the budget bites.</h2>
+          <p>
+            Batch messaging uses span links to connect one consumer operation
+            to many producer traces. Move the limit below the batch size and
+            watch successful work become causally anonymous.
+          </p>
+        </div>
+
+        <div class="lab-console">
+          <form class="controls" id="controls">
+            <div class="control-heading">
+              <span>GNU M4 inputs</span>
+              <code id="runtime-version">runtime loading…</code>
+            </div>
+
+            <label for="batches">
+              <span>
+                Batches
+                <output id="batches-output">100</output>
+              </span>
+              <input
+                id="batches"
+                name="batches"
+                type="range"
+                min="1"
+                max="500"
+                value="100"
+              >
+            </label>
+
+            <label for="messages">
+              <span>
+                Messages per batch
+                <output id="messages-output">40</output>
+              </span>
+              <input
+                id="messages"
+                name="messagesPerBatch"
+                type="range"
+                min="2"
+                max="128"
+                value="40"
+              >
+            </label>
+
+            <label for="limit">
+              <span>
+                LinkCountLimit
+                <output id="limit-output">8</output>
+              </span>
+              <input
+                id="limit"
+                name="linkCountLimit"
+                type="range"
+                min="0"
+                max="128"
+                value="8"
+              >
+            </label>
+
+            <div class="spec-note">
+              <span>spec default</span>
+              <strong>128 links</strong>
+              <p>This lab intentionally models a low custom limit.</p>
+            </div>
+          </form>
+
+          <div class="graph-console">
+            <div class="console-bar">
+              <span>representative consumer span</span>
+              <code id="console-verdict">32 / 40 links dropped</code>
+            </div>
+            <div class="console-body">
+              <div class="message-nodes" id="message-nodes"></div>
+              <div class="edge-bus">
+                <div class="edge-bus-line"></div>
+                <span>span links</span>
+              </div>
+              <div class="consumer-node">
+                <span>CONSUMER</span>
+                <strong>process invoices batch</strong>
+                <dl>
+                  <div>
+                    <dt>links</dt>
+                    <dd id="consumer-links">8</dd>
+                  </div>
+                  <div>
+                    <dt>droppedLinksCount</dt>
+                    <dd id="consumer-dropped">32</dd>
+                  </div>
+                  <div>
+                    <dt>status</dt>
+                    <dd>OK</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="comparison">
+        <div class="section-intro horizontal">
+          <div>
+            <p class="kicker">02 / compare the graph</p>
+            <h2>Same work.<br>Different evidence.</h2>
+          </div>
+          <p>
+            Both strategies process every message. Only the batch-sized budget
+            keeps every producer trace reachable from the consumer span.
+          </p>
+        </div>
+
+        <div class="strategy-grid">
+          <article class="strategy-card capped">
+            <header>
+              <span>A / capped</span>
+              <strong>low link budget</strong>
+            </header>
+            <div class="coverage-ring">
+              <span id="capped-ring">20%</span>
+              <small>causal coverage</small>
+            </div>
+            <dl>
+              <div>
+                <dt>Messages processed</dt>
+                <dd id="capped-processed">4,000</dd>
+              </div>
+              <div>
+                <dt>Links recorded</dt>
+                <dd id="capped-recorded">800</dd>
+              </div>
+              <div>
+                <dt>Links dropped</dt>
+                <dd id="capped-dropped">3,200</dd>
+              </div>
+            </dl>
+            <p>processing green, causal graph incomplete</p>
+          </article>
+
+          <article class="strategy-card preserved">
+            <header>
+              <span>B / preserved</span>
+              <strong>batch-sized budget</strong>
+            </header>
+            <div class="coverage-ring">
+              <span>100%</span>
+              <small>causal coverage</small>
+            </div>
+            <dl>
+              <div>
+                <dt>Messages processed</dt>
+                <dd id="preserved-processed">4,000</dd>
+              </div>
+              <div>
+                <dt>Links recorded</dt>
+                <dd id="preserved-recorded">4,000</dd>
+              </div>
+              <div>
+                <dt>Links dropped</dt>
+                <dd>0</dd>
+              </div>
+            </dl>
+            <p>every producer context remains queryable</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="telemetry" id="telemetry">
+        <div class="section-intro horizontal">
+          <div>
+            <p class="kicker">03 / inspect the signals</p>
+            <h2>Make the missing edges measurable.</h2>
+          </div>
+          <p>
+            telemetry.sh can put application success beside link coverage,
+            preserve <code>droppedLinksCount</code>, and pivot from the batch
+            span to the producer traces that survived.
+          </p>
+        </div>
+
+        <div class="query-board">
+          <article>
+            <span class="query-index">01</span>
+            <div>
+              <p>Is processing healthy?</p>
+              <code>lab.span_link.messages.processed</code>
+            </div>
+            <strong>4,000</strong>
+          </article>
+          <article>
+            <span class="query-index">02</span>
+            <div>
+              <p>How many causal edges vanished?</p>
+              <code>lab.span_link.links.dropped</code>
+            </div>
+            <strong id="query-dropped">3,200</strong>
+          </article>
+          <article>
+            <span class="query-index">03</span>
+            <div>
+              <p>Which spans admit an incomplete graph?</p>
+              <code>droppedLinksCount &gt; 0</code>
+            </div>
+            <strong id="query-spans">100</strong>
+          </article>
+          <article>
+            <span class="query-index">04</span>
+            <div>
+              <p>What fraction of producers remain reachable?</p>
+              <code>lab.span_link.causal_coverage</code>
+            </div>
+            <strong id="query-coverage">0.20</strong>
+          </article>
+        </div>
+
+        <a class="payload-link" href="/api/telemetry">
+          Open the generated OTLP payload
+          <span>→</span>
+        </a>
+      </section>
+
+      <section class="lesson">
+        <div>
+          <p class="kicker">The invariant</p>
+          <blockquote>
+            Processed<br>
+            does not mean<br>
+            connected.
+          </blockquote>
+        </div>
+        <p>
+          Size span-link limits for the largest expected batch, alert on
+          non-zero <code>droppedLinksCount</code>, and monitor causal coverage
+          independently from message-processing success.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a class="wordmark" href="https://telemetry.sh">
+        <span class="wordmark-mark">t.</span>
+        <span>telemetry.sh</span>
+      </a>
+      <p>GNU M4 · OTLP · batch messaging</p>
+      <p>an executable observability failure lab</p>
+    </footer>
+  </body>
+</html>

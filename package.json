@@ -1,0 +1,26 @@
+{
+  "name": "span-link-budget-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Executable GNU M4 lab for OpenTelemetry span-link budget loss.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs serve",
+    "simulate": "node src/server.mjs simulate",
+    "telemetry": "node src/server.mjs telemetry",
+    "check:model": "node src/server.mjs validate",
+    "test": "node --test",
+    "check": "npm run check:model && node --check src/server.mjs && node --check public/app.js && npm test"
+  },
+  "keywords": [
+    "opentelemetry",
+    "span-links",
+    "m4",
+    "messaging",
+    "observability"
+  ],
+  "license": "MIT"
+}
